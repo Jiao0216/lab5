@@ -1,9 +1,21 @@
 """Application service layer for inference requests."""
 
-from .model import predict  # noqa: F401
+from .config import MAX_INPUT_LENGTH, MODEL_NAME
+from .model import predict
 
 
 def generate_response(text: str) -> dict:
     """Validate input, run inference, and return a stable response."""
-    # TODO: STUDENT IMPLEMENT
-    pass
+    if not isinstance(text, str):
+        raise TypeError("text must be a string")
+
+    cleaned = text.strip()
+    if not cleaned:
+        raise ValueError("text must not be empty")
+    if len(cleaned) > MAX_INPUT_LENGTH:
+        raise ValueError(f"text must be at most {MAX_INPUT_LENGTH} characters")
+
+    return {
+        "response": predict(cleaned),
+        "model": MODEL_NAME,
+    }
